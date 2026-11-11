@@ -1,0 +1,32 @@
+name: Update README cards
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # 每天 UTC 0 点自动更新
+  workflow_dispatch: # 允许你在 Actions 页面手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 必须，允许 Action 提交文件
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Generate stats card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          # 这里尽量保留了你原来的样式：显示图标、红色图标、灰色文字、透明背景、隐藏标题和边框
+          options: username=${{ github.repository_owner }}&show_icons=true&icon_color=CE1D2D&text_color=718096&bg_color=00000000&hide_title=true&hide_border=true
+          path: profile/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/*.svg
+          git commit -m "Update README cards" || exit 0
+          git push
